@@ -1,0 +1,23 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Log files
+logs/
+*.log
+
+# Input files
+data/input/
+
+# Archive files
+data/archive/
+
+# Error files
+data/error/
+
+# Virtual Environment
+venv/
+.env
+
+# VS Code
+.vscode/
