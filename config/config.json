@@ -1,0 +1,21 @@
+{
+    "database": {
+        "host": "localhost",
+        "user": "root",
+        "password": "MySQL@123",
+        "database": "medical_db",
+        "port": 3306
+    },
+
+    "folders": {
+        "input": "data/input",
+        "archive": "data/archive",
+        "error": "data/error",
+        "logs": "logs"
+    },
+
+    "application": {
+        "name": "Medical Fee ETL Automation",
+        "version": "1.0"
+    }
+}
