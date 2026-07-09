@@ -9,7 +9,12 @@ class Database:
         self.config = ConfigLoader().load()
 
     def connect(self):
+
+        if self.connection is not None and self.connection.is_connected():
+            return self.connection
+
         try:
+
             self.connection = mysql.connector.connect(
                 host=self.config["database"]["host"],
                 user=self.config["database"]["user"],
@@ -18,11 +23,11 @@ class Database:
                 port=self.config["database"]["port"]
             )
 
-            print("✅ Database Connected Successfully")
-
             return self.connection
 
         except mysql.connector.Error as err:
+
             print("❌ Database Connection Failed")
             print(err)
+
             return None

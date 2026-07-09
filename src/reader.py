@@ -1,64 +1,35 @@
 import os
 import pandas as pd
 
-from config_loader import ConfigLoader
-
 
 class Reader:
 
     def __init__(self):
-        self.config = ConfigLoader().load()
+
+        self.input_folder = "data/input"
 
     def read_files(self):
 
-        project_root = os.path.dirname(
-            os.path.dirname(os.path.abspath(__file__))
-        )
+        files_data = []
 
-        input_folder = os.path.join(
-            project_root,
-            self.config["folders"]["input"]
-        )
+        for filename in os.listdir(self.input_folder):
 
-        dataframes = []
+            if filename.endswith(".xlsx"):
 
-        files = os.listdir(input_folder)
+                filepath = os.path.join(self.input_folder, filename)
 
-        for file in files:
+                print(f"\nReading File : {filename}")
 
-            if file.endswith(".xlsx") or file.endswith(".csv"):
+                # Read Excel using Row 5 as the header
+                df = pd.read_excel(filepath, header=4)
 
-                file_path = os.path.join(input_folder, file)
+                print(f"Rows Read : {len(df)}")
 
-                print(f"\nReading File : {file}")
+                files_data.append({
 
-                if file.endswith(".xlsx"):
+                    "filename": filename,
+                    "data": df
 
-                    df = pd.read_excel(
-                        file_path,
-                        skiprows=4
-                    )
+                })
 
-                else:
-
-                    df = pd.read_csv(
-                        file_path,
-                        skiprows=4
-                    )
-
-                print("\nColumns:")
-                print(df.columns.tolist())
-
-                print("\nFirst 5 Rows:")
-                print(df.head())
-
-                print("\nTotal Rows:", len(df))
-
-                dataframes.append(
-                    {
-                        "filename": file,
-                        "data": df
-                    }
-                )
-
-        return dataframes
+        return files_data
