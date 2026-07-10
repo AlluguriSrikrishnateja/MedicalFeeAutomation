@@ -1,7 +1,6 @@
-from importlib.resources import files
+from download_manager import DownloadManager
+from zip_manager import ZipManager
 import time
-
-from openpyxl import reader
 
 from config_loader import ConfigLoader
 from database import Database
@@ -10,7 +9,6 @@ from reader import Reader
 from transformer import Transformer
 from upsert import Upsert
 from file_manager import FileManager
-import upsert
 
 
 def main():
@@ -21,11 +19,17 @@ def main():
     print(" Medical Fee ETL Automation ")
     print("=" * 50)
 
+    # ---------------------------------------
     # Logger
+    # ---------------------------------------
+
     logger = Logger().get_logger()
     logger.info("Application Started")
 
-    # Load Configuration
+    # ---------------------------------------
+    # Configuration
+    # ---------------------------------------
+
     loader = ConfigLoader()
     config = loader.load()
 
@@ -35,38 +39,91 @@ def main():
     print("Application Name :", config["application"]["name"])
     print("Version          :", config["application"]["version"])
 
+    # ---------------------------------------
     # Database Connection
+    # ---------------------------------------
+
     db = Database()
     connection = db.connect()
 
     if connection:
+
         logger.info("Database Connected Successfully")
+
         print("\n✅ Database Connected Successfully")
+
     else:
+
         logger.error("Database Connection Failed")
+
         print("\n❌ Database Connection Failed")
+
         return
 
+    # ---------------------------------------
     # Initialize Modules
+    # ---------------------------------------
+
+    download_manager = DownloadManager()
+    zip_manager = ZipManager()
+
     reader = Reader()
     transformer = Transformer()
     upsert = Upsert()
     file_manager = FileManager()
 
-    # Read Files
-    # Read Files
+    # ---------------------------------------
+    # CMS Download Automation
+    # ---------------------------------------
+
+    try:
+
+        print("\n" + "=" * 50)
+        print(" CMS Download Automation ")
+        print("=" * 50)
+
+        downloaded = download_manager.download_all(
+            [2024, 2025, 2026]
+        )
+
+        if len(downloaded) > 0:
+
+            print(f"\nZIP Files Downloaded : {len(downloaded)}")
+
+            excel_files = zip_manager.process()
+
+            print(f"Excel Files Prepared : {len(excel_files)}")
+
+        else:
+
+            print("\nNo ZIP files downloaded.")
+
+    except Exception as e:
+
+        print("\n❌ CMS Automation Failed")
+        print(e)
+
+    # ---------------------------------------
+    # Read Input Files
+    # ---------------------------------------
+
     files = reader.read_files()
-    
+
     if len(files) == 0:
 
-        print("\n📂 No files found in data/input")
+        print("\n📂 No Excel files found in data/input")
         print("\nNothing to process.")
 
         upsert.close()
+
         return
+
     total_rows = 0
 
-    # Process Each File
+    # ---------------------------------------
+    # Process Files
+    # ---------------------------------------
+
     for file in files:
 
         print("\n------------------------------------")
@@ -75,21 +132,23 @@ def main():
 
         try:
 
-            df = transformer.transform(file["data"])
+            df = transformer.transform(
+                file["data"]
+            )
 
             rows = len(df)
+
             total_rows += rows
 
             print("Rows Processed :", rows)
 
-            # Save into Database
             upsert.save(
                 df,
                 file["filename"]
             )
+
             print("✅ Database Updated Successfully")
 
-            # Archive the file
             file_manager.archive_file(
                 file["filename"]
             )
@@ -100,21 +159,24 @@ def main():
 
             print("\n❌ ERROR :", e)
 
-            # Move file to error folder
             file_manager.move_to_error(
                 file["filename"]
             )
 
-            # Continue with next file
             continue
 
+    # ---------------------------------------
     # Summary
-    # Summary
+    # ---------------------------------------
+
     summary = upsert.summary()
 
     upsert.close()
 
-    execution_time = round(time.time() - start_time, 2)
+    execution_time = round(
+        time.time() - start_time,
+        2
+    )
 
     print("\n" + "=" * 50)
     print(" Medical Fee ETL Automation Summary ")
@@ -130,7 +192,6 @@ def main():
     print("=" * 50)
     print(" Automation Completed Successfully ")
     print("=" * 50)
-    
 
 
 if __name__ == "__main__":
